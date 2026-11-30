@@ -21,7 +21,10 @@
   .dim { color: var(--dim); }
   #start { padding: 7px 18px; background: var(--accent); color: #fff; border: 0; border-radius: 3px;
            font: inherit; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
-  #start:disabled { background: #444; color: #999; cursor: default; }
+  /* until everything is loaded the button is visibly unavailable and fills with red from
+     the left as the assets arrive (--p, 0..1, set by js/main.js) */
+  #start:disabled { color: #ccc; cursor: progress;
+                    background: linear-gradient(90deg, var(--accent) calc(var(--p, 0) * 100%), #444 0); }
   a { color: var(--dim); }
 </style>
 </head>

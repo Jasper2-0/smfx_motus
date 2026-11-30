@@ -25,15 +25,38 @@ async function inflate(buf) {
   return new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(ds)).arrayBuffer());
 }
 
+// both assets fetched at once, their bytes counted as they arrive: the play button fills with
+// the share received (its last 5% is the depacking and setup after the downloads)
+const ASSETS = ['./assets/music.bin.z', './assets/data.bin.z'];
+const progress = (p, text) => { startEl.style.setProperty('--p', p.toFixed(3)); status.textContent = text; };
+async function fetchAll() {
+  const got = ASSETS.map(() => 0); const size = ASSETS.map(() => 0);
+  const show = () => {
+    const total = size.reduce((a, b) => a + b, 0); const have = got.reduce((a, b) => a + b, 0);
+    const known = size.every((n) => n > 0);
+    const f = known ? Math.min(1, have / total) : 0;   // a gzipped transfer can outrun content-length
+    progress(0.95 * f, known ? `loading ${Math.floor(100 * f)}%` : `loading ${(have / 1e6).toFixed(1)} MB`);
+  };
+  return Promise.all(ASSETS.map(async (url, k) => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+    size[k] = Number(res.headers.get('content-length')) || 0;
+    if (!res.body) { const b = await res.arrayBuffer(); got[k] = b.byteLength; show(); return b; }
+    const reader = res.body.getReader(); const parts = [];
+    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got[k] += value.length; show(); }
+    return new Blob(parts).arrayBuffer();
+  }));
+}
 async function boot() {
-  status.textContent = 'loading the music';
-  const bytes = await inflate(await (await fetch('./assets/music.bin.z')).arrayBuffer());
+  progress(0, 'loading');
+  const [musicZ, dataZ] = await fetchAll();
+  progress(0.95, 'depacking');
+  const bytes = await inflate(musicZ);
   const music = new WriteStreamPlayer(bytes, 44100);
-  status.textContent = 'loading the pictures';
-  const data = new Data(await inflate(await (await fetch('./assets/data.bin.z')).arrayBuffer()));
+  const data = new Data(await inflate(dataZ));
   let show = new Show(music, data);
   draw(show.step());
-  status.textContent = 'click to start';
+  progress(1, 'click to start');
   window.__motusReady = true;
   startEl.disabled = false;
   let audio = null; let node = null; let t0 = 0; let raf = 0;

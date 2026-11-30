@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOTUS — SMFX, Sommarhack 2019</title>
+<meta name="description" content="A native JavaScript port of MOTUS by SMFX (Atari ST, Sommarhack 2019), ported from the authors' public source and checked frame by frame against the original running in Hatari.">
+<style>
+  :root { --ink: #e6e6e6; --dim: #8a8a8a; --line: #333; --accent: #e04a3a; }
+  html, body { margin: 0; height: 100%; background: #000; color: var(--ink); overflow: hidden;
+               font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  /* 416 x 276: the ST's full overscan area, as Hatari shows it; square pixels */
+  canvas { width: min(100vw, calc(100vh * 416 / 276)); height: min(100vh, calc(100vw * 276 / 416));
+           image-rendering: pixelated; background: #000; }
+  #launch { position: fixed; left: 0; right: 0; bottom: 0; padding: 16px 20px 18px;
+            background: linear-gradient(180deg, transparent, rgba(0,0,0,.85) 45%);
+            display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; transition: opacity .5s ease; }
+  body.playing #launch { opacity: 0; pointer-events: none; }
+  h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .08em; }
+  .dim { color: var(--dim); }
+  #start { padding: 7px 18px; background: var(--accent); color: #fff; border: 0; border-radius: 3px;
+           font: inherit; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+  #start:disabled { background: #444; color: #999; cursor: default; }
+  a { color: var(--dim); }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="416" height="276"></canvas></div>
+<div id="launch">
+  <button id="start" disabled>play</button>
+  <h1>MOTUS</h1>
+  <span class="dim">SMFX &middot; Atari ST &middot; Sommarhack 2019, 2nd</span>
+  <span class="dim">code spkr &middot; graphics mOdmate &middot; music fiveofive &middot; Xia</span>
+  <span id="status" class="dim">loading&hellip;</span>
+  <span class="dim"><kbd>f</kbd> fullscreen &middot; <a href="https://github.com/spkrsmfx/motuspublic">the authors' source</a></span>
+</div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
